@@ -30,7 +30,7 @@ const TabNavigator: React.FC = () => {
         component={HomeScreen}
         options={{
           tabBarLabel: 'Home',
-          tabBarIcon: ({ color }) => <Text style={{ fontSize: 24 }}>🏠</Text>,
+          tabBarIcon: () => <Text style={{ fontSize: 24 }}>🏠</Text>,
         }}
       />
       <Tab.Screen
@@ -38,7 +38,7 @@ const TabNavigator: React.FC = () => {
         component={PantryScreen}
         options={{
           tabBarLabel: 'Pantry',
-          tabBarIcon: ({ color }) => <Text style={{ fontSize: 24 }}>📦</Text>,
+          tabBarIcon: () => <Text style={{ fontSize: 24 }}>📦</Text>,
         }}
       />
       <Tab.Screen
@@ -46,7 +46,7 @@ const TabNavigator: React.FC = () => {
         component={CookNowScreen}
         options={{
           tabBarLabel: 'Cook Now',
-          tabBarIcon: ({ color }) => <Text style={{ fontSize: 24 }}>🍽️</Text>,
+          tabBarIcon: () => <Text style={{ fontSize: 24 }}>🍽️</Text>,
         }}
       />
       <Tab.Screen
@@ -54,7 +54,7 @@ const TabNavigator: React.FC = () => {
         component={RecipesScreen}
         options={{
           tabBarLabel: 'Recipes',
-          tabBarIcon: ({ color }) => <Text style={{ fontSize: 24 }}>📖</Text>,
+          tabBarIcon: () => <Text style={{ fontSize: 24 }}>📖</Text>,
         }}
       />
     </Tab.Navigator>

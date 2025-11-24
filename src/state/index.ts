@@ -1,6 +1,22 @@
 import { useState, useCallback } from 'react';
 import { PantryItem, Recipe } from '../types';
 
+// Generate a unique ID using timestamp and random string
+const generateId = (): string => {
+  return `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+};
+
+// Helper function to check if ingredient is available in pantry (case-insensitive partial match)
+const isIngredientAvailable = (ingredient: string, availableSet: Set<string>): boolean => {
+  const lowerIngredient = ingredient.toLowerCase();
+  for (const available of availableSet) {
+    if (available.includes(lowerIngredient) || lowerIngredient.includes(available)) {
+      return true;
+    }
+  }
+  return false;
+};
+
 // Initial sample pantry items
 const initialPantryItems: PantryItem[] = [
   { id: '1', name: 'Tomatoes', quantity: 5, unit: 'pcs' },
@@ -61,7 +77,7 @@ export const usePantryState = () => {
   const addPantryItem = useCallback((item: Omit<PantryItem, 'id'>) => {
     const newItem: PantryItem = {
       ...item,
-      id: Date.now().toString(),
+      id: generateId(),
     };
     setPantryItems(prev => [...prev, newItem]);
   }, []);
@@ -91,7 +107,7 @@ export const useRecipesState = () => {
   const addRecipe = useCallback((recipe: Omit<Recipe, 'id'>) => {
     const newRecipe: Recipe = {
       ...recipe,
-      id: Date.now().toString(),
+      id: generateId(),
     };
     setRecipes(prev => [...prev, newRecipe]);
   }, []);
@@ -115,16 +131,11 @@ export const filterRecipesByAvailableIngredients = (
   recipes: Recipe[],
   pantryItems: PantryItem[]
 ): Recipe[] => {
-  const availableIngredients = pantryItems.map(item => 
-    item.name.toLowerCase()
-  );
+  const availableSet = new Set(pantryItems.map(item => item.name.toLowerCase()));
 
   return recipes.filter(recipe => {
-    const requiredIngredients = recipe.ingredients.map(ing => ing.toLowerCase());
-    return requiredIngredients.every(ingredient =>
-      availableIngredients.some(available => 
-        available.includes(ingredient) || ingredient.includes(available)
-      )
+    return recipe.ingredients.every(ingredient => 
+      isIngredientAvailable(ingredient, availableSet)
     );
   });
 };
@@ -137,27 +148,20 @@ export const getRecipesWithMatchPercentage = (
   recipes: Recipe[],
   pantryItems: PantryItem[]
 ): { recipe: Recipe; matchPercentage: number; missingIngredients: string[] }[] => {
-  const availableIngredients = pantryItems.map(item => 
-    item.name.toLowerCase()
-  );
+  const availableSet = new Set(pantryItems.map(item => item.name.toLowerCase()));
 
   return recipes.map(recipe => {
-    const requiredIngredients = recipe.ingredients.map(ing => ing.toLowerCase());
-    const matchedIngredients = requiredIngredients.filter(ingredient =>
-      availableIngredients.some(available => 
-        available.includes(ingredient) || ingredient.includes(available)
-      )
+    const matchedIngredients = recipe.ingredients.filter(ingredient =>
+      isIngredientAvailable(ingredient, availableSet)
     );
     
-    const missingIngredients = recipe.ingredients.filter(ing => 
-      !availableIngredients.some(available => 
-        available.includes(ing.toLowerCase()) || ing.toLowerCase().includes(available)
-      )
+    const missingIngredients = recipe.ingredients.filter(ingredient => 
+      !isIngredientAvailable(ingredient, availableSet)
     );
 
     return {
       recipe,
-      matchPercentage: Math.round((matchedIngredients.length / requiredIngredients.length) * 100),
+      matchPercentage: Math.round((matchedIngredients.length / recipe.ingredients.length) * 100),
       missingIngredients,
     };
   }).sort((a, b) => b.matchPercentage - a.matchPercentage);
